@@ -4,16 +4,29 @@ from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import StreamingResponse
 import sys
+from datetime import datetime
 
 app = FastAPI()
 # camera = cv2.VideoCapture(0, cv2.CAP_DSHOW)
-camera = cv2.VideoCapture(0)
+# camera = cv2.VideoCapture(0)
+camera = cv2.VideoCapture("car.mp4")
 
 templates = Jinja2Templates(directory="templates")
 
+last_time = datetime.now()
+
+
 async def gen_frames():
+    framesplayed = 0
     while True:
         success, frame = camera.read()
+        
+        
+        framesplayed += 1
+        camera.set(cv2.CAP_PROP_FPS, 29.95)
+        # print("FPS: ", framesplayed/(datetime.now()-last_time).total_seconds(), end="\r")
+        # print(camera.get(cv2.CAP_PROP_FPS), end="\r")
+
         if not success:
             break
         else:
